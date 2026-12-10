@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>Optical Fiber Lab | Interactive Experiment</title>
+<style>
+:root{--bg:#07111f;--panel:#101e31;--line:#263b54;--text:#e8f2ff;--muted:#9bb0c8;--cyan:#42d9ff;--gold:#ffe27a;--green:#56e6ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#17395a 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1100px,calc(100% - 28px));margin:auto}.top{padding:34px 0 22px}.tag{color:var(--cyan);font-size:12px;letter-spacing:.18em;font-weight:800}.top h1{font-size:clamp(30px,6vw,54px);line-height:1.08;margin:8px 0}.top p{color:var(--muted);max-width:720px;margin:0}
+.panel{background:linear-gradient(145deg,#12243a,#0d1929);border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0;box-shadow:0 14px 40px #0003}.panel h2{font-size:20px;margin:0 0 5px}.muted{color:var(--muted);margin:0 0 16px}.stage{background:#050c16;border:1px solid #29435e;border-radius:15px;overflow:hidden}canvas{display:block;width:100%;height:auto}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}.control{background:#0a1625;border:1px solid var(--line);border-radius:13px;padding:13px}.control label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px}.control output{color:var(--cyan);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);margin:13px 0 3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}button{border:1px solid #3b6688;background:#153653;color:var(--text);padding:11px 17px;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer}button.primary{background:linear-gradient(100deg,#087ca7,#1763a7);border-color:#29b9e8}button:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:#0a1625;border:1px solid var(--line);border-radius:13px;padding:13px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note{padding:15px;border:1px solid var(--line);border-radius:13px;background:#0a1625}.note h3{font-size:15px;margin:0 0 5px}.note p{color:var(--muted);margin:0;font-size:14px}
+.steps{counter-reset:s}.step{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}.num{width:30px;height:30px;border-radius:9px;background:#123b57;color:var(--cyan);display:grid;place-items:center;font-weight:900}.step p{margin:2px 0 0;color:var(--muted)}
+.warning{background:#392a13;border:1px solid #755323;color:#ffe4a6;border-radius:12px;padding:14px;margin-top:14px;font-size:14px}
+footer{text-align:center;color:var(--muted);padding:24px 0 36px;font-size:13px}
+@media(max-width:700px){.controls{grid-template-columns:1fr}.explain{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.panel{padding:15px}.top{padding-top:25px}}
+</style>
+</head>
+<body>
+<header class="top wrap">
+ <div class="tag">OPTOELECTRONIC DEVICES · TEAM 06</div>
+ <h1>Optical Fiber Lab</h1>
+ <p>Interactive experiment — switch on the light, adjust the fiber bend, and observe how light is guided through the core by Total Internal Reflection (TIR).</p>
+</header>
+<main class="wrap">
+<section class="panel">
+ <h2>01 · Live Fiber Experiment</h2>
+ <p class="muted">စမ်းသပ်မှုကို ကိုယ်တိုင်ထိန်းချုပ်ကြည့်ပါ။ Fiber ကို ပိုကွေးလာလေလေ အလင်းဆုံးရှုံးမှု ပိုများလာနိုင်တာကို Simulation မှာ လေ့လာနိုင်ပါတယ်။</p>
+ <div class="stage"><canvas id="fiberCanvas" width="1000" height="390" aria-label="Animated optical fiber light ray simulation"></canvas></div>
+ <div class="controls">
+  <div class="control"><label for="power">Input light power <output id="powerOut">80%</output></label><input id="power" type="range" min="0" max="100" value="80"></div>
+  <div class="control"><label for="bend">Fiber bending <output id="bendOut">10%</output></label><input id="bend" type="range" min="0" max="100" value="10"></div>
+  <div class="control"><label for="angle">Launch angle <output id="angleOut">25°</output></label><input id="angle" type="range" min="5" max="55" value="25"></div>
+ </div>
+ <div class="actions"><button class="primary" id="toggle">☀ Turn LED OFF</button><button id="reset">↺ Reset experiment</button></div>
+ <div class="stats">
+  <div class="stat"><small>Input power</small><strong id="inputStat">80%</strong></div>
+  <div class="stat"><small>Estimated output</small><strong id="outputStat">76%</strong></div>
+  <div class="stat"><small>Light status</small><strong id="statusStat">ON</strong></div>
+ </div>
+ <p class="muted" style="font-size:12px;margin:12px 0 0">Educational model only: output percentage is an illustrative estimate, not a laboratory measurement. Real fiber loss depends on fiber type, wavelength, bend radius, connectors and other factors.</p>
+</section>
+<section class="panel">
+ <h2>02 · What is happening?</h2>
+ <p class="muted">Optical Fiber မှာ အလင်းဟာ Core အတွင်းမှာ လမ်းညွှန်သွားလာပါတယ်။</p>
+ <div class="explain">
+  <article class="note"><h3 style="color:var(--cyan)">Core</h3><p>အလင်းဖြတ်သန်းသွားတဲ့ အလယ်ပိုင်း။ Core ရဲ့ Refractive Index က Cladding ထက် မြင့်ပါတယ်။</p></article>
+  <article class="note"><h3 style="color:var(--gold)">Cladding</h3><p>Core ကို ဝန်းရံထားတဲ့ အလွှာ။ Refractive Index နိမ့်ပြီး TIR ဖြစ်စေဖို့ အရေးကြီးပါတယ်။</p></article>
+  <article class="note"><h3 style="color:var(--green)">Total Internal Reflection</h3><p>သတ်မှတ်ထားတဲ့ အခြေအနေများ ပြည့်မီတဲ့အခါ အလင်းဟာ Core–Cladding နယ်နိမိတ်မှာ အတွင်းဘက်သို့ ပြန်လှန်ပါတယ်။</p></article>
+  <article class="note"><h3 style="color:#ffb86b">Bending Loss</h3><p>Fiber ကို အလွန်ကွေးလိုက်ရင် အလင်းအချို့ အပြင်ဘက်သို့ ထွက်သွားနိုင်ပြီး Output Power လျော့နည်းနိုင်ပါတယ်။</p></article>
+ </div>
+</section>
+<section class="panel">
+ <h2>03 · Real-world practical experiment</h2>
+ <p class="muted">ဖုန်းပေါ်က Simulation သာမက တကယ့်ပစ္စည်းတွေနဲ့လည်း စမ်းသပ်ပြသနိုင်ပါတယ်။</p>
+ <div class="steps">
+  <div class="step"><div class="num">1</div><div><strong>ပစ္စည်းပြင်ဆင်ပါ</strong><p>Plastic Optical Fiber demonstration cable တစ်ချောင်း၊ Low-power LED သို့မဟုတ် Flashlight တစ်ခု ပြင်ဆင်ပါ။</p></div></div>
+  <div class="step"><div class="num">2</div><div><strong>အလင်းထည့်ပါ</strong><p>LED ကို Fiber ရဲ့ တစ်ဖက်အဆုံးနားမှာ တည်ငြိမ်စွာ ထားပြီး အလင်းထည့်ပါ။</p></div></div>
+  <div class="step"><div class="num">3</div><div><strong>အခြားတစ်ဖက်ကို ကြည့်ပါ</strong><p>Fiber ရဲ့ အခြားအဆုံးမှာ အလင်းထွက်လာတာကို ကြည့်ပါ။</p></div></div>
+  <div class="step"><div class="num">4</div><div><strong>ကွေးပြီး နှိုင်းယှဉ်ပါ</strong><p>Fiber ကို ဖြည်းဖြည်းချင်း ကွေးပြီး အလင်းထွက်အား ပြောင်းလဲမှုကို နှိုင်းယှဉ်ပါ။ အလွန်အကျွံ မကွေးပါနှင့်။</p></div></div>
+ </div>
+ <div class="warning"><strong>Safety first:</strong> Low-power LED/flashlight ကိုသာ သုံးပါ။ Fiber အဆုံး သို့မဟုတ် Laser source ထဲကို တိုက်ရိုက် မကြည့်ပါနှင့်။ Fiber ကို အလွန်အကျွံ မကွေး၊ မဆွဲ၊ မချိုးပါနှင့်။</div>
+</section>
+</main>
+<footer>Optical Fiber Interactive Lab · Team 6 · NUCS Presentation</footer>
+<script>
+const canvas=document.getElementById('fiberCanvas'),ctx=canvas.getContext('2d');
+const power=document.getElementById('power'),bend=document.getElementById('bend'),angle=document.getElementById('angle');
+const $=id=>document.getElementById(id);let led=true,phase=0,raf=0;
+function transmission(){const b=+bend.value;return Math.max(0,Math.round(100-(b*b/100)*0.72));}
+function update(){
+ $('powerOut').textContent=power.value+'%';$('bendOut').textContent=bend.value+'%';$('angleOut').textContent=angle.value+'°';
+ $('inputStat').textContent=(led?power.value:0)+'%';$('outputStat').textContent=(led?Math.round(power.value*transmission()/100):0)+'%';$('statusStat').textContent=led?'ON':'OFF';
+ $('toggle').textContent=led?'☀ Turn LED OFF':'☀ Turn LED ON';
+}
+function draw(){
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#071525');bg.addColorStop(1,'#030912');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#9bb0c8';ctx.font='bold 21px system-ui';ctx.fillText('OPTICAL FIBER · RAY PATH',28,38);
+ const left=100,right=900,mid=205,thick=82,curve=+bend.value/100*100;
+ ctx.beginPath();ctx.moveTo(left,mid-thick/2);ctx.bezierCurveTo(360,mid-thick/2+curve,640,mid-thick/2+curve, right,mid-thick/2);ctx.lineTo(right,mid+thick/2);ctx.bezierCurveTo(640,mid+thick/2+curve,360,mid+thick/2+curve,left,mid+thick/2);ctx.closePath();ctx.fillStyle='#153e60';ctx.fill();ctx.strokeStyle='#50c9ed';ctx.lineWidth=3;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(left,mid-thick/2+13);ctx.bezierCurveTo(360,mid-thick/2+curve+13,640,mid-thick/2+curve+13,right,mid-thick/2+13);ctx.lineTo(right,mid+thick/2-13);ctx.bezierCurveTo(640,mid+thick/2+curve-13,360,mid+thick/2+curve-13,left,mid+thick/2-13);ctx.closePath();ctx.fillStyle='#0b2943';ctx.fill();
+ const yTop=mid-25,yBot=mid+25;
+ ctx.save();ctx.beginPath();ctx.rect(left,mid-120,right-left,260);ctx.clip();
+ const pts=[];const a=(+angle.value)*Math.PI/180;let x=left+8,y=mid;let dir=1;
+ for(let i=0;i<9;i++){pts.push([x,y]);x+=92;y+=dir*Math.tan(a)*92*(1+curve/600);if(y>mid+31){y=mid+31;dir=-1}else if(y<mid-31){y=mid-31;dir=1}}
+ pts.push([right,y]);
+ if(led&&+power.value>0){
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.strokeStyle='#ffe27a';ctx.lineWidth=5;ctx.shadowColor='#ffe27a';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
+  for(let i=1;i<pts.length-1;i++){ctx.beginPath();ctx.arc(pts[i][0],pts[i][1],4,0,Math.PI*2);ctx.fillStyle='#fff4b0';ctx.fill()}
+  const out=transmission()/100;ctx.beginPath();ctx.moveTo(right,pts[pts.length-1][1]);ctx.lineTo(right+45,pts[pts.length-1][1]);ctx.strokeStyle='#ffe27a';ctx.globalAlpha=out;ctx.lineWidth=4;ctx.stroke();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(left+8+((phase*4)%780),mid,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.shadowColor='#ffe27a';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
+ }
+ ctx.restore();
+ // LED source
+ ctx.fillStyle=led?'#ffe27a':'#526477';ctx.shadowColor=led?'#ffe27a':'transparent';ctx.shadowBlur=led?22:0;ctx.beginPath();ctx.roundRect(28,mid-25,48,50,9);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#d8e9f8';ctx.font='14px system-ui';ctx.fillText('LED',35,mid+5);
+ ctx.fillStyle='#9bb0c8';ctx.fillText('CORE',475,mid+7);ctx.fillText('CLADDING',450,mid-58);
+ ctx.fillStyle='#9bb0c8';ctx.font='13px system-ui';ctx.fillText('LIGHT INPUT',25,mid+55);ctx.fillText('LIGHT OUTPUT',850,mid+90);
+ const loss=100-transmission();ctx.fillStyle=loss>35?'#ffb86b':'#56e6ad';ctx.font='bold 15px system-ui';ctx.fillText('Illustrative transmission: '+transmission()+'%  ·  Bend loss: '+loss+'%',28,350);
+ if(!led){ctx.fillStyle='#ffb86b';ctx.font='bold 18px system-ui';ctx.fillText('LED IS OFF',430,315)}
+ phase+=.7;raf=requestAnimationFrame(draw);
+}
+[power,bend,angle].forEach(el=>el.addEventListener('input',update));
+$('toggle').addEventListener('click',()=>{led=!led;update()});
+$('reset').addEventListener('click',()=>{power.value=80;bend.value=10;angle.value=25;led=true;update()});
+update();draw();
+</script>
+</body>
+</html>
