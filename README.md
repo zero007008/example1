@@ -18,6 +18,8 @@ A free, career-focused programming and computer-science learning platform built 
 
 ## Deploy
 
+The GitHub Actions validation workflow checks both JavaScript syntax and a Wrangler dry-run before changes are merged.
+
 1. Install Node.js and the current Cloudflare CLI / Wrangler for this existing Wrangler-configured project.
 2. Authenticate with the Cloudflare account that owns the D1 database.
 3. Install Wrangler locally: `npm install --save-dev wrangler`.
