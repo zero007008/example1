@@ -1,5 +1,7 @@
 # FreeCode Academy
 
+Live preview: https://freecode-academy.fieldjournal.workers.dev/
+
 A free, career-focused programming and computer-science learning platform built on Cloudflare Workers + D1.
 
 ## Current implementation
