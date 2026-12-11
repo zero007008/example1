@@ -20,7 +20,7 @@ A free, career-focused programming and computer-science learning platform built 
 2. Authenticate with the Cloudflare account that owns the D1 database.
 3. Install Wrangler locally: `npm install --save-dev wrangler`.
 4. Apply the database migration: `npx wrangler d1 migrations apply example1-academy-db --remote`.
-5. Set the administrator allowlist (comma-separated email addresses): `npx wrangler secret put ADMIN_EMAILS` is not appropriate for this non-secret allowlist; edit the `vars.ADMIN_EMAILS` value in `wrangler.jsonc` before deployment.
+5. Set the administrator allowlist (comma-separated email addresses) as a Worker secret: `npx wrangler secret put ADMIN_EMAILS`.
 6. Deploy: `npx wrangler deploy`.
 
 The Worker name is `freecode-academy`; after deployment, enable its `workers.dev` route or attach a domain in Cloudflare.
