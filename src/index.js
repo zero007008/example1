@@ -10,7 +10,7 @@ function b64(bytes){let s="";for(const b of new Uint8Array(bytes))s+=String.from
 function unhex(value){return Uint8Array.from(value.match(/.{1,2}/g)||[],x=>parseInt(x,16))}
 function hex(bytes){return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function sha(value){return hex(await crypto.subtle.digest("SHA-256",encoder.encode(value)))}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},key,256);return hex(bits)}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},key,256);return hex(bits)}\nfunction safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
 function randomToken(){const bytes=crypto.getRandomValues(new Uint8Array(32));return b64(bytes)}
 function cookieValue(request,name){const header=request.headers.get("Cookie")||"";for(const part of header.split(";")){const [key,...value]=part.trim().split("=");if(key===name)return value.join("=")}return null}
 function setCookie(token){return SESSION_COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+(SESSION_DAYS*86400)}
@@ -44,7 +44,7 @@ async function route(request,env){
    const body=await readBody(request),email=String(body.email||"").trim().toLowerCase(),password=String(body.password||"");if(!validEmail(email)||password.length>128)return json({error:"Email သို့မဟုတ် Password မမှန်ပါ။"},400);
    const ip=request.headers.get("CF-Connecting-IP")||"unknown",key="login:"+await sha(ip+":"+email);if(await rateLimited(env.DB,key))return json({error:"Login ကြိုးစားမှုများလွန်းနေပါတယ်။ ၁၅ မိနစ်နောက်မှ ထပ်စမ်းပါ။"},429);
    const row=await env.DB.prepare("SELECT id,name,email,password_hash,password_salt,role,created_at FROM users WHERE email=?").bind(email).first();
-   const supplied=row?await passwordHash(password,row.password_salt):await passwordHash(password,"00000000000000000000000000000000");if(!row||supplied!==row.password_hash)return json({error:"Email သို့မဟုတ် Password မမှန်ပါ။"},401);
+   const supplied=row?await passwordHash(password,row.password_salt):await passwordHash(password,"00000000000000000000000000000000");if(!row||!safeEqual(supplied,row.password_hash))return json({error:"Email သို့မဟုတ် Password မမှန်ပါ။"},401);
    await clearRate(env.DB,key);const token=await createSession(env.DB,row.id),enroll=await env.DB.prepare("SELECT course_id FROM enrollments WHERE user_id=?").bind(row.id).all();return json({user:{id:row.id,name:row.name,email:row.email,role:row.role,createdAt:row.created_at,enrollments:(enroll.results||[]).map(x=>x.course_id)}},200,{"Set-Cookie":setCookie(token)})
   }
   if(path==="/api/auth/me"&&method==="GET"){const user=await currentUser(request,env);return user?json({user}):json({error:"Login လုပ်ရန် လိုအပ်ပါတယ်။"},401)}
@@ -61,7 +61,7 @@ async function route(request,env){
 }
 export default {async fetch(request,env){
  try{
-  const apiResponse=await route(request,env);if(apiResponse)return new Response(apiResponse.body,apiResponse.status===204?apiResponse.status:apiResponse.status,{headers:headers(Object.fromEntries(apiResponse.headers))});
+  const apiResponse=await route(request,env);if(apiResponse)return new Response(apiResponse.body,{status:apiResponse.status,headers:headers(Object.fromEntries(apiResponse.headers))});
   const asset=await env.ASSETS.fetch(request);return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers:headers(Object.fromEntries(asset.headers))});
  }catch(error){console.error(JSON.stringify({level:"error",message:error?.message||"unknown",path:new URL(request.url).pathname}));return json({error:"Server error ဖြစ်နေပါတယ်။ ခဏနေရင် ထပ်စမ်းပါ။"},500,headers())}
 }};
