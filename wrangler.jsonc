@@ -19,8 +19,5 @@
       "database_id": "05b49166-0889-4eb8-b7d2-76d607b2d9ac",
       "migrations_dir": "migrations"
     }
-  ],
-  "vars": {
-    "ADMIN_EMAILS": ""
-  }
+  ]
 }
