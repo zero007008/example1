@@ -7,7 +7,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:migrate:local": "wrangler d1 migrations apply example1-academy-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply example1-academy-db --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply example1-academy-db --remote",
+    "check": "node --check public/app.js && node --check src/index.js"
   },
   "devDependencies": {
     "wrangler": "^4.50.0"
