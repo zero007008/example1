@@ -10,7 +10,8 @@ function b64(bytes){let s="";for(const b of new Uint8Array(bytes))s+=String.from
 function unhex(value){return Uint8Array.from(value.match(/.{1,2}/g)||[],x=>parseInt(x,16))}
 function hex(bytes){return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function sha(value){return hex(await crypto.subtle.digest("SHA-256",encoder.encode(value)))}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},key,256);return hex(bits)}\nfunction safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
+async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unhex(salt),iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},key,256);return hex(bits)}
+function safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
 function randomToken(){const bytes=crypto.getRandomValues(new Uint8Array(32));return b64(bytes)}
 function cookieValue(request,name){const header=request.headers.get("Cookie")||"";for(const part of header.split(";")){const [key,...value]=part.trim().split("=");if(key===name)return value.join("=")}return null}
 function setCookie(token){return SESSION_COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+(SESSION_DAYS*86400)}
