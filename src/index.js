@@ -2,7 +2,7 @@ const SESSION_COOKIE = "__Host-fca_session";
 const SESSION_DAYS = 30;
 const PBKDF2_ITERATIONS = 210000;
 const encoder = new TextEncoder();
-const COURSE_IDS = new Set(["python-foundations","cpp-mastery","dsa-problem-solving","sql-databases","web-development","git-linux","ai-engineer","backend-engineering","cybersecurity"]);
+const COURSE_IDS = new Set(["python-foundations","cpp-mastery","javascript-engineering","java-programming","go-programming","rust-programming","php-web","dsa-problem-solving","sql-databases","web-development","git-linux","ai-engineer","backend-engineering","cybersecurity"]);
 
 function json(data,status=200,extra={}){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...extra}})}
 function headers(extra={}){return {"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","X-Frame-Options":"DENY","Permissions-Policy":"camera=(), microphone=(), geolocation=()","Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",...extra}}
