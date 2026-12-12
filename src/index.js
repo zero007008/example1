@@ -1,6 +1,6 @@
 const SESSION_COOKIE = "__Host-fca_session";
 const SESSION_DAYS = 30;
-const PBKDF2_ITERATIONS = 210000;
+const PBKDF2_ITERATIONS = 100000;
 const encoder = new TextEncoder();
 const COURSE_IDS = new Set(["python-foundations","cpp-mastery","javascript-engineering","java-programming","go-programming","rust-programming","php-web","dsa-problem-solving","sql-databases","web-development","git-linux","ai-engineer","backend-engineering","cybersecurity"]);
 
