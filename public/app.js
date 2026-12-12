@@ -46,7 +46,7 @@ const VIDEO_LIBRARY = {
     searches:["PyTorch deep learning full course — freeCodeCamp","RAG and vector databases full course — freeCodeCamp","AI agents from scratch — freeCodeCamp"]
   },
   "web-development": {
-    videos:[["Frontend Web Development Bootcamp — HTML CSS JavaScript","zJSY8tbf_ys","freeCodeCamp.org","21h"]],
+    videos:[],
     searches:["HTML CSS full course — freeCodeCamp","JavaScript DOM and projects — freeCodeCamp","Responsive web design and accessibility — Kevin Powell"]
   },
   "sql-databases": {
